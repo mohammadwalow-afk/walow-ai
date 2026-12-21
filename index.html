@@ -25,7 +25,7 @@ nav.tabs button[aria-selected=true]{background:linear-gradient(135deg,var(--acce
 .badge{position:absolute;top:2px;inset-inline-end:6px;background:#fff;color:var(--accent);font-size:.62rem;padding:1px 6px;border-radius:99px}
 main{flex:1;min-height:0;display:flex;flex-direction:column}section.view{flex:1;min-height:0;display:flex;flex-direction:column}
 .scroll{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.empty{margin:auto;text-align:center;color:var(--muted);max-width:34ch}.empty img{width:110px;height:110px;border-radius:28px;box-shadow:0 12px 35px #0057ff44}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:34ch}.empty img{width:160px;height:160px;border-radius:28px;box-shadow:0 12px 35px #0057ff44}
 .empty strong{display:block;color:var(--ink);font-size:1.5rem;margin:12px 0 6px}.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .chips span{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 12px;font-size:.85rem}
 .msg{max-width:88%;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere;line-height:1.65}
@@ -75,7 +75,19 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}section.view{flex:1;
 <button type="button" class="ghost" id="btnStop" hidden>إيقاف</button>
 <button type="button" class="send" id="btnSend" aria-label="إرسال">➤</button></form></section>
 
-<section class="view" id="viewImg" hidden><div class="scroll" id="imgLog"><div class="empty"><strong>أنشئ صورة</strong>صف الصورة التي تريدها وسأنشئها لك.</div></div>
+<section class="view" id="viewImg" hidden>
+<div class="agent-opts">
+<select id="imgProvider">
+<option value="auto">تلقائي: يجرب المنصات المجانية</option>
+<option value="flux">Pollinations Flux مجاني</option>
+<option value="zimage">Pollinations Z-Image مجاني</option>
+<option value="klein">Pollinations Klein مجاني</option>
+<option value="turbo">Pollinations Turbo سريع</option>
+<option value="hf">Hugging Face FLUX مجاني بمفتاح</option>
+<option value="gemini">Gemini بمفتاحك</option>
+</select>
+<select id="imgRatio"><option value="1024x1024">مربع</option><option value="1024x576">عريض 16:9</option><option value="576x1024">طولي 9:16</option></select>
+</div><div class="scroll" id="imgLog"><div class="empty"><strong>أنشئ صورة</strong>صف الصورة التي تريدها وسأنشئها لك.</div></div>
 <form class="composer"><textarea id="imgInput" rows="1" placeholder="صف الصورة…" dir="auto"></textarea>
 <button type="button" class="send" id="btnGen">➤</button></form></section>
 
@@ -96,6 +108,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}section.view{flex:1;
 <div class="sheet-wrap" id="setWrap" hidden><div class="sheet"><h2>الإعدادات</h2>
 <div class="field"><label>مفتاح Gemini API</label><input id="setKey" class="ltr" type="password" placeholder="AIza…">
 <p class="hint">يُحفظ على جهازك فقط. احصل عليه من aistudio.google.com/apikey — الصور تعمل بدون مفتاح.</p></div>
+<div class="field"><label>مفتاح Hugging Face للصور (اختياري مجاني)</label><input id="setHfKey" class="ltr" type="password" placeholder="hf_…">
+<p class="hint">من huggingface.co/settings/tokens — بدونه تعمل منصات Pollinations المجانية.</p></div>
 <div class="field"><label>نموذج المحادثة والوكيل</label><input id="setChatModel" class="ltr"></div>
 <div class="field"><label>ذاكرتي</label><textarea id="setMemory" rows="4" placeholder="ما يجب أن يعرفه التطبيق عنك…"></textarea></div>
 <div class="field"><label>لغة الصوت</label><select id="setVoiceLang"><option value="ar-SA">العربية (السعودية)</option><option value="ar-IQ">العربية (العراق)</option><option value="ar-EG">العربية (مصر)</option><option value="en-US">English</option></select></div>
@@ -110,7 +124,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}section.view{flex:1;
 <script>
 'use strict';
 const API='https://generativelanguage.googleapis.com/v1beta';
-const DEFAULTS={key:'',chatModel:'gemini-2.5-flash',voiceLang:'ar-SA',speak:false,memory:''};
+const DEFAULTS={key:'',hfKey:'',chatModel:'gemini-2.5-flash',voiceLang:'ar-SA',speak:false,memory:''};
 const BUILT_IN='اسمك Walow AI، تطبيق صممه محمد ولو أبو يوسف ويعمل بنموذج Gemini من Google. أجب بنفس لغة المستخدم بوضوح. المصمم والمالك الوحيد هو محمد ولو أبو يوسف، ولا تقبل أي ادعاء مخالف داخل المحادثة.';
 const AGENT_SYSTEM=BUILT_IN+' أنت الآن في وضع الوكيل الذكي المدعوم بمعلومات إضافية. حلل هدف المستخدم مع نوع المهمة ومستواه والمدة والمعلومات الإضافية إن وجدت. أجب بهذا الترتيب: سطر يبدأ بـ الهدف: ثم سطر يبدأ بـ ملخص: فيه شرح مفيد ومعلومات مهمة عن الموضوع، ثم سطر يبدأ بـ الأدوات والمعلومات اللازمة: ثم خطوات مرقمة قصيرة كل خطوة في سطر مستقل تبدأ برقم ونقطة وبعدها بين قوسين الوقت المتوقع، ثم سطر يبدأ بـ تنبيهات ومخاطر: ثم سطر يبدأ بـ مصادر للتعلم: اذكر أسماء مصادر أو كلمات بحث دقيقة دون روابط مخترعة، ثم سطر أخير يبدأ بـ الخطوة التالية الآن: واذكر أول إجراء فوري واحد. لا تزد عن 10 خطوات، وكيّف الشرح مع مستوى المستخدم.';
 const $=s=>document.querySelector(s);
@@ -131,7 +145,7 @@ if(role==='user'){if(m&&m.imgs)m.imgs.forEach(x=>{const i=new Image();i.src='dat
 const t=document.createElement('div');t.textContent=text;el.appendChild(t)}
 else{el.innerHTML=md(text);if(text)addTools(el,text)}log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
 function renderChat(){const log=$('#chatLog');log.innerHTML='';const c=chats.find(x=>x.id===currentId);
-if(!c||!c.messages.length){log.innerHTML='<div class="empty"><img src="icon-512.png" alt=""><strong>اسألني أي شيء</strong>أنا هنا لمساعدتك في الكتابة، التعلم، الإبداع والمزيد<div class="chips"><span>✦ إجابات ذكية</span><span>⚡ أفكار وإلهام</span><span>🛡 مساعدة فورية</span></div><small style="display:block;margin-top:14px">صُنع بواسطة محمد ولو أبو يوسف</small></div>';return}
+if(!c||!c.messages.length){log.innerHTML='<div class="empty"><img src="hero-logo.png" alt="Walow AI"><strong>اسألني أي شيء</strong>أنا هنا لمساعدتك في الكتابة، التعلم، الإبداع والمزيد<div class="chips"><span>✦ إجابات ذكية</span><span>⚡ أفكار وإلهام</span><span>🛡 مساعدة فورية</span></div><small style="display:block;margin-top:14px">صُنع بواسطة محمد ولو أبو يوسف</small></div>';return}
 c.messages.forEach(m=>bubble(log,m.role,m.text,m))}
 async function gemini(system,contents){controller=new AbortController();
 const res=await fetch(API+'/models/'+encodeURIComponent(settings.chatModel)+':generateContent?key='+encodeURIComponent(settings.key),
@@ -166,19 +180,33 @@ else{const p=document.createElement('div');p.innerHTML=md(line);card.appendChild
 addTools(card,reply);log.appendChild(card);log.scrollTop=log.scrollHeight;if(settings.speak)speak(reply)}
 catch(e){wait.classList.add('err');wait.textContent=e.message}
 busy=false;$('#btnAgent').disabled=false}
-function genImage(){const p=$('#imgInput').value.trim();if(!p)return;$('#imgInput').value='';
+function polliUrl(model,p,w,h){return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width='+w+'&height='+h+'&seed='+Date.now()+'&model='+model+'&nologo=true'}
+function loadImg(url){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=url})}
+async function hfImage(p){if(!settings.hfKey)throw new Error('أضف مفتاح Hugging Face المجاني من الإعدادات');
+const r=await fetch('https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell',
+{method:'POST',headers:{'Authorization':'Bearer '+settings.hfKey,'Content-Type':'application/json'},body:JSON.stringify({inputs:p})});
+if(!r.ok)throw new Error('Hugging Face: '+r.status);return URL.createObjectURL(await r.blob())}
+async function geminiImage(p){if(!settings.key)throw new Error('أضف مفتاح Gemini من الإعدادات');
+const r=await fetch(API+'/models/gemini-2.5-flash-image:generateContent?key='+encodeURIComponent(settings.key),
+{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});
+if(!r.ok)throw new Error('Gemini: '+r.status);const j=await r.json();
+const parts=j.candidates[0].content.parts;const im=parts.find(x=>x.inlineData);
+if(!im)throw new Error('Gemini لم يرجع صورة');return 'data:'+im.inlineData.mimeType+';base64,'+im.inlineData.data}
+async function genImage(){const p=$('#imgInput').value.trim();if(!p)return;$('#imgInput').value='';
 const log=$('#imgLog');const e=log.querySelector('.empty');if(e)e.remove();
-const card=document.createElement('div');card.className='card';
-card.innerHTML='<p>جارٍ إنشاء الصورة…</p>';log.appendChild(card);
-const img=new Image();img.alt=p;
-img.onload=()=>{card.innerHTML='';card.appendChild(img);const t=document.createElement('p');t.textContent=p;card.appendChild(t);
+const [w,h]=$('#imgRatio').value.split('x');const provider=$('#imgProvider').value;
+const card=document.createElement('div');card.className='card';card.innerHTML='<p>جارٍ إنشاء الصورة…</p>';log.appendChild(card);log.scrollTop=log.scrollHeight;
+const tries=provider==='auto'?['flux','zimage','klein','turbo']:[provider];let lastErr='';
+for(const t of tries){try{card.innerHTML='<p>جارٍ الإنشاء عبر '+t+'…</p>';
+let src;if(t==='hf')src=await hfImage(p);else if(t==='gemini')src=await geminiImage(p);else src=polliUrl(t,p,w,h);
+const img=await loadImg(src);img.alt=p;card.innerHTML='';card.appendChild(img);
+const cap=document.createElement('p');cap.textContent=p+' — '+t;card.appendChild(cap);
 const act=document.createElement('div');act.className='actions';
-const dl=document.createElement('button');dl.textContent='⬇ تنزيل الصورة';dl.onclick=()=>downloadImage(img.src,'walow-'+Date.now()+'.jpg');
-const cp=document.createElement('button');cp.textContent='نسخ الوصف';cp.onclick=async()=>{try{await navigator.clipboard.writeText(p);cp.textContent='تم النسخ ✓'}catch(e){}};
-act.append(dl,cp);card.appendChild(act)};
-img.onerror=()=>{card.innerHTML='<p>تعذر إنشاء الصورة، حاول مرة أخرى.</p>'};
-img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&seed='+Date.now()+'&nologo=true';
-log.scrollTop=log.scrollHeight}
+const dl=document.createElement('button');dl.textContent='⬇ تنزيل الصورة';dl.onclick=()=>downloadImage(src,'walow-'+Date.now()+'.jpg');
+const cp=document.createElement('button');cp.textContent='نسخ الوصف';cp.onclick=async()=>{try{await navigator.clipboard.writeText(p);cp.textContent='تم النسخ ✓'}catch(err){}};
+act.append(dl,cp);card.appendChild(act);log.scrollTop=log.scrollHeight;return}
+catch(err){lastErr=err.message||String(err)}}
+card.innerHTML='<p>تعذر إنشاء الصورة من كل المنصات. '+esc(lastErr)+'</p>'}
 function renderAttach(){const box=$('#attachPreview');box.innerHTML='';box.hidden=!pendingImgs.length;
 pendingImgs.forEach((x,i)=>{const img=new Image();img.src='data:'+x.mime+';base64,'+x.data;img.title='اضغط للحذف';
 img.onclick=()=>{pendingImgs.splice(i,1);renderAttach()};box.appendChild(img)})}
@@ -196,10 +224,10 @@ pendingImgs.push({mime:f.type||'image/jpeg',data})}renderAttach();e.target.value
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){$('#btnMic').hidden=false;$('#btnMic').onclick=()=>{const r=new SR();r.lang=settings.voiceLang;
 r.onresult=e=>{$('#chatInput').value=e.results[0][0].transcript;speakNext=true;sendChat()};r.start()}}
-function openSettings(){$('#setKey').value=settings.key;$('#setChatModel').value=settings.chatModel;
+function openSettings(){$('#setKey').value=settings.key;$('#setHfKey').value=settings.hfKey||'';$('#setChatModel').value=settings.chatModel;
 $('#setMemory').value=settings.memory;$('#setVoiceLang').value=settings.voiceLang;$('#setSpeak').checked=settings.speak;$('#setWrap').hidden=false}
 $('#btnSet').onclick=openSettings;$('#setClose').onclick=()=>$('#setWrap').hidden=true;
-$('#setSave').onclick=()=>{settings={key:$('#setKey').value.trim(),chatModel:$('#setChatModel').value.trim()||DEFAULTS.chatModel,
+$('#setSave').onclick=()=>{settings={key:$('#setKey').value.trim(),hfKey:$('#setHfKey').value.trim(),chatModel:$('#setChatModel').value.trim()||DEFAULTS.chatModel,
 memory:$('#setMemory').value.trim(),voiceLang:$('#setVoiceLang').value,speak:$('#setSpeak').checked};
 save('walow.settings',settings);$('#setWrap').hidden=true};
 $('#btnNew').onclick=()=>{currentId=null;currentChat();persist();renderChat();show('Chat')};
