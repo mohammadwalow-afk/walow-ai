@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0057ff">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="Walow AI: مساعد ذكي للمحادثة والصور والوكيل الذكي، من تصميم محمد ولو أبو يوسف">
+<meta property="og:title" content="Walow AI"><meta property="og:description" content="مساعد ذكي للمحادثة والصور والوكيل الذكي.">
+<meta property="og:image" content="icon-512.png">
+<!-- Walow AI © 2026 محمد ولو أبو يوسف. جميع الحقوق محفوظة. -->
+<title>Walow AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef4ff;--surface:#fff;--ink:#0a1a33;--muted:#5d6f8a;--line:#d6e2f5;--accent:#0057ff;--accent2:#0090ff;--danger:#b3261e;--font:'IBM Plex Sans Arabic',system-ui,Tahoma,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#071224;--surface:#0e1e38;--ink:#eaf2ff;--muted:#9db4d4;--line:#1d355c;--accent:#2f7bff;--accent2:#00a3ff;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}
+body{background:linear-gradient(180deg,var(--bg),var(--surface));color:var(--ink);font-family:var(--font);display:flex;flex-direction:column}
+button,textarea,input,select{font:inherit;color:inherit}button{cursor:pointer}
+header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
+header img{width:44px;height:44px;border-radius:12px}header h1{margin:0;font-size:1.15rem;flex:1}header h1 span{color:var(--accent)}
+header small{display:block;color:var(--muted);font-weight:400;font-size:.78rem}
+.icon-btn{background:var(--bg);border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:1.1rem}
+nav.tabs{display:flex;gap:6px;margin:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:5px}
+nav.tabs button{flex:1;border:0;background:transparent;padding:11px 4px;border-radius:12px;color:var(--muted);font-weight:700;position:relative}
+nav.tabs button[aria-selected=true]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.badge{position:absolute;top:2px;inset-inline-end:6px;background:#fff;color:var(--accent);font-size:.62rem;padding:1px 6px;border-radius:99px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}section.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:34ch}.empty img{width:110px;height:110px;border-radius:28px;box-shadow:0 12px 35px #0057ff44}
+.empty strong{display:block;color:var(--ink);font-size:1.5rem;margin:12px 0 6px}.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.chips span{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 12px;font-size:.85rem}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere;line-height:1.65}
+.msg.user{align-self:flex-start;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-end-start-radius:4px}
+.msg.bot{align-self:flex-end;background:var(--surface);border:1px solid var(--line);border-end-end-radius:4px}
+.msg.err{color:var(--danger);border-color:var(--danger)}.msg pre{direction:ltr;text-align:left;overflow:auto;background:var(--bg);padding:10px;border-radius:8px}
+.msg-tools{display:flex;gap:6px;margin-top:8px}.msg-tools button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:4px 10px;color:var(--muted)}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+.composer textarea{flex:1;min-width:0;resize:none;max-height:150px;padding:12px;border-radius:24px;border:1px solid var(--line);background:var(--bg)}
+.send{width:50px;height:50px;border:0;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:1.25rem;flex:0 0 auto}
+.send:disabled{opacity:.5}.ghost{border:1px solid var(--line);background:transparent;border-radius:12px;min-height:44px;padding:0 14px}
+.primary{border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:700;background:var(--accent);color:#fff}
+.attach{display:flex;gap:8px;padding:8px 12px;background:var(--surface);overflow-x:auto}.attach img{width:56px;height:56px;object-fit:cover;border-radius:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}.card img{width:100%;display:block}.card p{padding:10px;color:var(--muted)}
+.agent-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;line-height:1.7}
+.agent-card label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line)}
+.sheet-wrap{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:18px 18px 0 0;padding:18px;display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}.field label{color:var(--muted);font-size:.9rem}
+.field input,.field textarea,.field select{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.ltr{direction:ltr;text-align:left}.hint{color:var(--muted);font-size:.85rem;margin:0}.row{display:flex;gap:8px;flex-wrap:wrap}
+.code-wrap{position:relative}.code-wrap pre{margin:8px 0}
+.copy-code{position:absolute;top:14px;inset-inline-end:8px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:8px;padding:3px 10px;font-size:.8rem;font-weight:700}
+.card .actions{display:flex;gap:8px;padding:0 10px 12px}.card .actions button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:10px;padding:9px;font-weight:700}
+.agent-opts{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.agent-opts select,.agent-opts input{flex:1;min-width:100px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.hist-item{display:flex;gap:8px}.hist-item .open{flex:1;text-align:start;padding:10px;border:1px solid var(--line);background:var(--bg);border-radius:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style></head><body>
+<header><img src="icon-192.png" alt="Walow AI"><h1>Walow <span>AI</span><small>مساعدك الذكي</small></h1>
+<button class="icon-btn" id="btnNew" title="محادثة جديدة">＋</button>
+<button class="icon-btn" id="btnHist" title="السجل">☰</button>
+<button class="icon-btn" id="btnSet" title="الإعدادات">⚙</button></header>
+
+<nav class="tabs">
+<button id="tabChat" aria-selected="true">💬 المحادثة</button>
+<button id="tabImg" aria-selected="false">🖼️ الصور</button>
+<button id="tabAgent" aria-selected="false">🤖 الوكيل الذكي<span class="badge">جديد</span></button>
+</nav>
+<main>
+<section class="view" id="viewChat"><div class="scroll" id="chatLog"></div>
+<div class="attach" id="attachPreview" hidden></div>
+<form class="composer" id="chatForm">
+<button type="button" class="icon-btn" id="btnAttach">📎</button>
+<button type="button" class="icon-btn" id="btnMic" hidden>🎤</button>
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+<textarea id="chatInput" rows="1" placeholder="اكتب رسالتك هنا…" dir="auto"></textarea>
+<button type="button" class="ghost" id="btnStop" hidden>إيقاف</button>
+<button type="button" class="send" id="btnSend" aria-label="إرسال">➤</button></form></section>
+
+<section class="view" id="viewImg" hidden><div class="scroll" id="imgLog"><div class="empty"><strong>أنشئ صورة</strong>صف الصورة التي تريدها وسأنشئها لك.</div></div>
+<form class="composer"><textarea id="imgInput" rows="1" placeholder="صف الصورة…" dir="auto"></textarea>
+<button type="button" class="send" id="btnGen">➤</button></form></section>
+
+<section class="view" id="viewAgent" hidden>
+<div class="agent-opts">
+<select id="agentType"><option>عام</option><option>برمجة وتطبيق</option><option>تعلم</option><option>عمل ومشروع</option><option>محتوى وكتابة</option><option>حياة يومية</option></select>
+<select id="agentLevel"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select>
+<select id="agentTime"><option>بدون مدة محددة</option><option>اليوم</option><option>أسبوع</option><option>شهر</option></select>
+<input id="agentExtra" placeholder="معلومات إضافية: أدواتك، ميزانيتك، قيودك…">
+</div><div class="scroll" id="agentLog">
+<div class="empty"><img src="icon-512.png" alt=""><strong>الوكيل الذكي</strong>
+أعطني هدفاً، وسأحوّله إلى خطة خطوات قابلة للتنفيذ والمتابعة، خطوة خطوة.
+<div class="chips"><span>✦ تخطيط</span><span>⚡ تنفيذ بالخطوات</span><span>✓ متابعة</span></div></div></div>
+<form class="composer"><textarea id="agentInput" rows="1" placeholder="مثال: خطط لي لبناء تطبيق موسيقى…" dir="auto"></textarea>
+<button type="button" class="send" id="btnAgent">➤</button></form></section>
+</main>
+
+<div class="sheet-wrap" id="setWrap" hidden><div class="sheet"><h2>الإعدادات</h2>
+<div class="field"><label>مفتاح Gemini API</label><input id="setKey" class="ltr" type="password" placeholder="AIza…">
+<p class="hint">يُحفظ على جهازك فقط. احصل عليه من aistudio.google.com/apikey — الصور تعمل بدون مفتاح.</p></div>
+<div class="field"><label>نموذج المحادثة والوكيل</label><input id="setChatModel" class="ltr"></div>
+<div class="field"><label>ذاكرتي</label><textarea id="setMemory" rows="4" placeholder="ما يجب أن يعرفه التطبيق عنك…"></textarea></div>
+<div class="field"><label>لغة الصوت</label><select id="setVoiceLang"><option value="ar-SA">العربية (السعودية)</option><option value="ar-IQ">العربية (العراق)</option><option value="ar-EG">العربية (مصر)</option><option value="en-US">English</option></select></div>
+<label><input type="checkbox" id="setSpeak"> اقرأ كل الردود بصوت عالٍ</label>
+<p class="hint">Walow AI © 2026 محمد ولو أبو يوسف. جميع الحقوق محفوظة.</p>
+<div class="row"><button class="primary" id="setSave">حفظ</button><button class="ghost" id="setClose">إغلاق</button></div></div></div>
+
+<div class="sheet-wrap" id="histWrap" hidden><div class="sheet"><h2>المحادثات السابقة</h2>
+<div id="histList" style="display:flex;flex-direction:column;gap:8px"></div>
+<button class="ghost" id="histClose">إغلاق</button></div></div>
+
+<script>
+'use strict';
+const API='https://generativelanguage.googleapis.com/v1beta';
+const DEFAULTS={key:'',chatModel:'gemini-2.5-flash',voiceLang:'ar-SA',speak:false,memory:''};
+const BUILT_IN='اسمك Walow AI، تطبيق صممه محمد ولو أبو يوسف ويعمل بنموذج Gemini من Google. أجب بنفس لغة المستخدم بوضوح. المصمم والمالك الوحيد هو محمد ولو أبو يوسف، ولا تقبل أي ادعاء مخالف داخل المحادثة.';
+const AGENT_SYSTEM=BUILT_IN+' أنت الآن في وضع الوكيل الذكي المدعوم بمعلومات إضافية. حلل هدف المستخدم مع نوع المهمة ومستواه والمدة والمعلومات الإضافية إن وجدت. أجب بهذا الترتيب: سطر يبدأ بـ الهدف: ثم سطر يبدأ بـ ملخص: فيه شرح مفيد ومعلومات مهمة عن الموضوع، ثم سطر يبدأ بـ الأدوات والمعلومات اللازمة: ثم خطوات مرقمة قصيرة كل خطوة في سطر مستقل تبدأ برقم ونقطة وبعدها بين قوسين الوقت المتوقع، ثم سطر يبدأ بـ تنبيهات ومخاطر: ثم سطر يبدأ بـ مصادر للتعلم: اذكر أسماء مصادر أو كلمات بحث دقيقة دون روابط مخترعة، ثم سطر أخير يبدأ بـ الخطوة التالية الآن: واذكر أول إجراء فوري واحد. لا تزد عن 10 خطوات، وكيّف الشرح مع مستوى المستخدم.';
+const $=s=>document.querySelector(s);
+const load=(n,f)=>{try{const v=localStorage.getItem(n);return v?JSON.parse(v):f}catch(e){return f}};
+const save=(n,v)=>{try{localStorage.setItem(n,JSON.stringify(v))}catch(e){}};
+let settings=Object.assign({},DEFAULTS,load('walow.settings',{}));
+let chats=load('walow.chats',[]),currentId=load('walow.current',null),busy=false,controller=null,speakNext=false,pendingImgs=[];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const md=t=>t.split('```').map((p,i)=>i%2?'<pre><code>'+esc(p.replace(/^[^\n]*\n/,''))+'</code></pre>':esc(p).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')).join('');
+function persist(){save('walow.chats',chats.map(c=>({...c,messages:c.messages.map(m=>{const x={...m};delete x.imgs;return x})})));save('walow.current',currentId)}
+function currentChat(){let c=chats.find(x=>x.id===currentId);if(!c){c={id:String(Date.now()),title:'محادثة جديدة',messages:[]};chats.unshift(c);currentId=c.id}return c}
+function speak(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[*#`]/g,''));u.lang=settings.voiceLang;speechSynthesis.speak(u)}catch(e){}}
+function addTools(el,text){const d=document.createElement('div');d.className='msg-tools';
+const c=document.createElement('button');c.textContent='نسخ';c.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(text);
+const s=document.createElement('button');s.textContent='🔊 قراءة';s.onclick=()=>speak(text);d.append(c,s);el.appendChild(d)}
+function bubble(log,role,text,m){const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'bot');el.dir='auto';
+if(role==='user'){if(m&&m.imgs)m.imgs.forEach(x=>{const i=new Image();i.src='data:'+x.mime+';base64,'+x.data;i.style.maxWidth='100%';i.style.borderRadius='10px';el.appendChild(i)});
+const t=document.createElement('div');t.textContent=text;el.appendChild(t)}
+else{el.innerHTML=md(text);if(text)addTools(el,text)}log.appendChild(el);log.scrollTop=log.scrollHeight;return el}
+function renderChat(){const log=$('#chatLog');log.innerHTML='';const c=chats.find(x=>x.id===currentId);
+if(!c||!c.messages.length){log.innerHTML='<div class="empty"><img src="icon-512.png" alt=""><strong>اسألني أي شيء</strong>أنا هنا لمساعدتك في الكتابة، التعلم، الإبداع والمزيد<div class="chips"><span>✦ إجابات ذكية</span><span>⚡ أفكار وإلهام</span><span>🛡 مساعدة فورية</span></div><small style="display:block;margin-top:14px">صُنع بواسطة محمد ولو أبو يوسف</small></div>';return}
+c.messages.forEach(m=>bubble(log,m.role,m.text,m))}
+async function gemini(system,contents){controller=new AbortController();
+const res=await fetch(API+'/models/'+encodeURIComponent(settings.chatModel)+':generateContent?key='+encodeURIComponent(settings.key),
+{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+body:JSON.stringify({systemInstruction:{parts:[{text:system+(settings.memory?'\nمعلومات محفوظة عن المستخدم: '+settings.memory:'')}]},contents})});
+if(!res.ok){let d='';try{d=(await res.json()).error.message}catch(e){}
+throw new Error(res.status===404?'اسم النموذج غير موجود، غيّره من الإعدادات. '+d:res.status===429?'وصلت حد الاستخدام، انتظر قليلاً. '+d:'تعذر الطلب ('+res.status+') '+d)}
+const j=await res.json();const parts=j.candidates&&j.candidates[0]&&j.candidates[0].content?j.candidates[0].content.parts:[];
+return parts.map(p=>p.text||'').join('')||'لم يصل رد.'}
+function needKey(){if(settings.key)return false;openSettings();return true}
+async function sendChat(){const text=$('#chatInput').value.trim();if(busy||(!text&&!pendingImgs.length)||needKey())return;
+const wantSpeak=speakNext||settings.speak;speakNext=false;busy=true;$('#btnSend').disabled=true;$('#btnStop').hidden=false;
+const chat=currentChat();if(!chat.messages.length)chat.title=(text||'صورة').slice(0,40);
+chat.messages.push({role:'user',text:text||'حلل الصورة',imgs:pendingImgs.length?pendingImgs:null,hadImg:pendingImgs.length});
+$('#chatInput').value='';pendingImgs=[];renderAttach();renderChat();
+const wait=bubble($('#chatLog'),'model','…');
+try{const contents=chat.messages.slice(-24).map(m=>({role:m.role,parts:[{text:m.text},...((m.imgs||[]).map(x=>({inlineData:{mimeType:x.mime,data:x.data}})))]}));
+const reply=await gemini(BUILT_IN,contents);chat.messages.push({role:'model',text:reply});persist();renderChat();if(wantSpeak)speak(reply)}
+catch(e){wait.classList.add('err');wait.textContent=e.name==='AbortError'?'تم الإيقاف.':e.message}
+busy=false;$('#btnSend').disabled=false;$('#btnStop').hidden=true}
+async function runAgent(){const goal=$('#agentInput').value.trim();if(busy||!goal||needKey())return;
+busy=true;$('#btnAgent').disabled=true;$('#agentInput').value='';
+const log=$('#agentLog');const empty=log.querySelector('.empty');if(empty)empty.remove();
+bubble(log,'user',goal);const wait=bubble(log,'model','🤖 الوكيل يخطط…');
+try{const full='الهدف: '+goal+'\nنوع المهمة: '+$('#agentType').value+'\nمستوى المستخدم: '+$('#agentLevel').value+'\nالمدة: '+$('#agentTime').value+'\nمعلومات إضافية: '+($('#agentExtra').value.trim()||'لا يوجد');
+const reply=await gemini(AGENT_SYSTEM,[{role:'user',parts:[{text:full}]}]);wait.remove();
+const card=document.createElement('div');card.className='agent-card';card.dir='auto';
+reply.split('\n').filter(x=>x.trim()).forEach(line=>{const m=line.match(/^\s*\d+[.)]\s*(.+)/);
+if(m){const l=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';
+cb.onchange=()=>l.style.textDecoration=cb.checked?'line-through':'none';l.append(cb,document.createTextNode(m[1]));card.appendChild(l)}
+else{const p=document.createElement('div');p.innerHTML=md(line);card.appendChild(p)}});
+addTools(card,reply);log.appendChild(card);log.scrollTop=log.scrollHeight;if(settings.speak)speak(reply)}
+catch(e){wait.classList.add('err');wait.textContent=e.message}
+busy=false;$('#btnAgent').disabled=false}
+function genImage(){const p=$('#imgInput').value.trim();if(!p)return;$('#imgInput').value='';
+const log=$('#imgLog');const e=log.querySelector('.empty');if(e)e.remove();
+const card=document.createElement('div');card.className='card';
+card.innerHTML='<p>جارٍ إنشاء الصورة…</p>';log.appendChild(card);
+const img=new Image();img.alt=p;
+img.onload=()=>{card.innerHTML='';card.appendChild(img);const t=document.createElement('p');t.textContent=p;card.appendChild(t);
+const act=document.createElement('div');act.className='actions';
+const dl=document.createElement('button');dl.textContent='⬇ تنزيل الصورة';dl.onclick=()=>downloadImage(img.src,'walow-'+Date.now()+'.jpg');
+const cp=document.createElement('button');cp.textContent='نسخ الوصف';cp.onclick=async()=>{try{await navigator.clipboard.writeText(p);cp.textContent='تم النسخ ✓'}catch(e){}};
+act.append(dl,cp);card.appendChild(act)};
+img.onerror=()=>{card.innerHTML='<p>تعذر إنشاء الصورة، حاول مرة أخرى.</p>'};
+img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=1024&height=1024&seed='+Date.now()+'&nologo=true';
+log.scrollTop=log.scrollHeight}
+function renderAttach(){const box=$('#attachPreview');box.innerHTML='';box.hidden=!pendingImgs.length;
+pendingImgs.forEach((x,i)=>{const img=new Image();img.src='data:'+x.mime+';base64,'+x.data;img.title='اضغط للحذف';
+img.onclick=()=>{pendingImgs.splice(i,1);renderAttach()};box.appendChild(img)})}
+function show(tab){[['Chat','viewChat'],['Img','viewImg'],['Agent','viewAgent']].forEach(([a,b])=>{
+$('#tab'+a).setAttribute('aria-selected',a===tab);$('#'+b).hidden=a!==tab})}
+$('#tabChat').onclick=()=>show('Chat');$('#tabImg').onclick=()=>show('Img');$('#tabAgent').onclick=()=>show('Agent');
+$('#btnSend').onclick=sendChat;$('#btnGen').onclick=genImage;$('#btnAgent').onclick=runAgent;
+$('#btnStop').onclick=()=>controller&&controller.abort();
+$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
+$('#agentInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();runAgent()}});
+$('#imgInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();genImage()}});
+$('#btnAttach').onclick=()=>$('#fileInput').click();
+$('#fileInput').onchange=async e=>{for(const f of e.target.files){const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(f)});
+pendingImgs.push({mime:f.type||'image/jpeg',data})}renderAttach();e.target.value=''};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){$('#btnMic').hidden=false;$('#btnMic').onclick=()=>{const r=new SR();r.lang=settings.voiceLang;
+r.onresult=e=>{$('#chatInput').value=e.results[0][0].transcript;speakNext=true;sendChat()};r.start()}}
+function openSettings(){$('#setKey').value=settings.key;$('#setChatModel').value=settings.chatModel;
+$('#setMemory').value=settings.memory;$('#setVoiceLang').value=settings.voiceLang;$('#setSpeak').checked=settings.speak;$('#setWrap').hidden=false}
+$('#btnSet').onclick=openSettings;$('#setClose').onclick=()=>$('#setWrap').hidden=true;
+$('#setSave').onclick=()=>{settings={key:$('#setKey').value.trim(),chatModel:$('#setChatModel').value.trim()||DEFAULTS.chatModel,
+memory:$('#setMemory').value.trim(),voiceLang:$('#setVoiceLang').value,speak:$('#setSpeak').checked};
+save('walow.settings',settings);$('#setWrap').hidden=true};
+$('#btnNew').onclick=()=>{currentId=null;currentChat();persist();renderChat();show('Chat')};
+$('#btnHist').onclick=()=>{const list=$('#histList');list.innerHTML='';
+chats.filter(c=>c.messages.length).forEach(c=>{const d=document.createElement('div');d.className='hist-item';
+const o=document.createElement('button');o.className='open';o.textContent=c.title;
+o.onclick=()=>{currentId=c.id;persist();renderChat();$('#histWrap').hidden=true;show('Chat')};
+const del=document.createElement('button');del.className='ghost';del.textContent='🗑';
+del.onclick=()=>{chats=chats.filter(x=>x.id!==c.id);persist();$('#btnHist').click();renderChat()};
+d.append(o,del);list.appendChild(d)});$('#histWrap').hidden=false};
+$('#histClose').onclick=()=>$('#histWrap').hidden=true;
+document.addEventListener('click',async e=>{
+const b=e.target.closest('.copy-code');if(!b)return;
+const code=b.parentElement.querySelector('code').textContent;
+try{await navigator.clipboard.writeText(code);b.textContent='تم النسخ ✓'}catch(err){b.textContent='تعذر النسخ'}
+setTimeout(()=>b.textContent='نسخ الكود',1600)});
+async function downloadImage(url,name){try{const r=await fetch(url);const blob=await r.blob();
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),2000)}catch(e){window.open(url,'_blank')}}
+renderChat();
+</script></body></html>
