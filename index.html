@@ -189,16 +189,22 @@ if(!r.ok)throw new Error('Hugging Face: '+r.status);return URL.createObjectURL(a
 async function geminiImage(p){if(!settings.key)throw new Error('أضف مفتاح Gemini من الإعدادات');
 const r=await fetch(API+'/models/gemini-2.5-flash-image:generateContent?key='+encodeURIComponent(settings.key),
 {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});
-if(!r.ok)throw new Error('Gemini: '+r.status);const j=await r.json();
+if(!r.ok)throw new Error(r.status===429?'Gemini: انتهت الحصة المجانية مؤقتاً (429)، جرّب لاحقاً أو اختر منصة مجانية':'Gemini: '+r.status);const j=await r.json();
 const parts=j.candidates[0].content.parts;const im=parts.find(x=>x.inlineData);
 if(!im)throw new Error('Gemini لم يرجع صورة');return 'data:'+im.inlineData.mimeType+';base64,'+im.inlineData.data}
+async function toEnglish(p){let t=p.replace(/^(انشاء|إنشاء|اصنع|ارسم|صورة|اريد|أريد)\s*/g,'').trim()||p;
+if(!/[\u0600-\u06FF]/.test(t))return t;
+try{const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(t)+'&langpair=ar|en');
+const j=await r.json();const out=j.responseData&&j.responseData.translatedText;
+if(out&&!/[\u0600-\u06FF]/.test(out))return out}catch(e){}
+return t}
 async function genImage(){const p=$('#imgInput').value.trim();if(!p)return;$('#imgInput').value='';
 const log=$('#imgLog');const e=log.querySelector('.empty');if(e)e.remove();
-const [w,h]=$('#imgRatio').value.split('x');const provider=$('#imgProvider').value;
+const [w,h]=$('#imgRatio').value.split('x');const provider=$('#imgProvider').value;const promptEn=await toEnglish(p);
 const card=document.createElement('div');card.className='card';card.innerHTML='<p>جارٍ إنشاء الصورة…</p>';log.appendChild(card);log.scrollTop=log.scrollHeight;
-const tries=provider==='auto'?['flux','zimage','klein','turbo']:[provider];let lastErr='';
+const tries=provider==='auto'?['flux','zimage','klein','turbo',...(settings.hfKey?['hf']:[]),...(settings.key?['gemini']:[])]:[provider];let lastErr='';
 for(const t of tries){try{card.innerHTML='<p>جارٍ الإنشاء عبر '+t+'…</p>';
-let src;if(t==='hf')src=await hfImage(p);else if(t==='gemini')src=await geminiImage(p);else src=polliUrl(t,p,w,h);
+let src;if(t==='hf')src=await hfImage(promptEn);else if(t==='gemini')src=await geminiImage(promptEn);else src=polliUrl(t,promptEn+', detailed, high quality',w,h);
 const img=await loadImg(src);img.alt=p;card.innerHTML='';card.appendChild(img);
 const cap=document.createElement('p');cap.textContent=p+' — '+t;card.appendChild(cap);
 const act=document.createElement('div');act.className='actions';
